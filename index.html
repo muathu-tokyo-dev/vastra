@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vastra</title>
+  <meta name="description" content="Ghi chạy bộ, đạp xe, đi bộ — đơn giản, riêng tư.">
+  <meta name="theme-color" content="#0b0c0e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vastra">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=1">
+  <link rel="stylesheet" href="style.css?v=1">
+  <script>
+    // Đặt giao diện Tối / Sáng trước khi vẽ trang để không bị nháy màu.
+    try { var th = localStorage.getItem('vastra_theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) {}
+    var APP_VERSION = '1';
+  </script>
+</head>
+<body>
+  <main id="view" aria-live="polite"></main>
+
+  <nav class="tabbar">
+    <a href="#/feed" data-tab="feed"><span class="ic"><svg viewBox="0 0 24 24" class="i"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><span data-t="tab.feed">Hoạt động</span></a>
+    <a href="#/stats" data-tab="stats"><span class="ic"><svg viewBox="0 0 24 24" class="i"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span><span data-t="tab.stats">Thống kê</span></a>
+    <a href="#/record" data-tab="record" class="tab-rec"><span class="rec-dot"><svg viewBox="0 0 24 24" class="i"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg></span><span data-t="tab.record">Ghi</span></a>
+    <a href="#/me" data-tab="me"><span class="ic"><svg viewBox="0 0 24 24" class="i"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span data-t="tab.me">Bạn</span></a>
+  </nav>
+
+  <!-- Khóa túi: màn đen chống chạm nhầm khi đang ghi -->
+  <div id="lock" hidden>
+    <div class="lock-stats">
+      <div class="l-time">0:00</div>
+      <div class="l-dist">0 km</div>
+      <div class="l-pace"></div>
+    </div>
+    <p class="lock-hint" data-t="lock.hint">Màn hình đã khóa — chạm sẽ không có tác dụng</p>
+    <div class="slider">
+      <span class="slider-text" data-t="lock.slide">Kéo để mở khóa</span>
+      <div class="knob"><svg viewBox="0 0 24 24" class="i"><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+  </div>
+
+  <div id="sheets"></div>
+  <div id="toast" role="status"></div>
+  <input type="file" id="file-import" multiple hidden>
+
+  <script src="vendor/leaflet/leaflet.js?v=1"></script>
+  <script src="js/i18n.js?v=1"></script>
+  <script src="js/geo.js?v=1"></script>
+  <script src="js/db.js?v=1"></script>
+  <script src="js/cloud.js?v=1"></script>
+  <script src="js/store.js?v=1"></script>
+  <script src="js/charts.js?v=1"></script>
+  <script src="js/recorder.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+</body>
+</html>

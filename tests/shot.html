@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Vastra — chụp màn hình</title>
+</head>
+<body style="background:#000">
+  <script src="../js/i18n.js"></script>
+  <script src="../js/geo.js"></script>
+  <script src="../js/db.js"></script>
+  <script src="../js/cloud.js"></script>
+  <script src="../js/store.js"></script>
+  <script src="fixtures.js"></script>
+  <script>
+    /* Dùng cho tests/run.py --shots: tạo dữ liệu mẫu (Khách), đặt giao diện Tối/Sáng + tiếng Việt, rồi chuyển sang app.
+       Hash "#/a/sample" = trang chi tiết của hoạt động mẫu.
+       "?lock" sau hash: tạo sẵn một bản ghi GPS đang dở — app tự khôi phục, rồi tự Khóa túi sau 1 giây. */
+    (async () => {
+      const theme = new URLSearchParams(location.search).get('theme') || 'dark';
+      let hash = location.hash || '#/feed';
+      const lock = hash.endsWith('?lock');
+      hash = hash.replace('?lock', '').replace('#/a/sample', '#/a/' + SAMPLE_ID);
+      await Store.init();
+      if (!(await Store.get(SAMPLE_ID))) { await DB.wipeProfile('guest'); await Store.switchProfile('guest'); await seedSample(); }
+      await DB.kvSet('settings', { ...Store.settings, theme, lang: 'vi', autoLock: lock ? 1 : 15 });
+      if (lock) {
+        const pts = loopTrack({ meters: 4230, speed: 2.9 }).slice(0, -1), startedAt = Date.now() - pts[pts.length - 1][2] * 1000;
+        await DB.kvSet('rec', { id: Store.uuid(), type: 'run', startedAt, state: 'recording', points: pts, distance: Geo.summarize(pts, 'run').distance,
+          pausedMs: 0, pausedAt: 0, nextFlag: 0, gaps: 0, splitsAnnounced: 4, lastSplitAt: 0, profile: 'guest' });
+      } else await DB.kvDel('rec');
+      localStorage.setItem('vastra_theme', theme);
+      location.replace('../index.html' + hash);
+    })();
+  </script>
+</body>
+</html>
