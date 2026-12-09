@@ -3,7 +3,7 @@
 //
 // Lưu ý: Vastra và Giai Điệu cùng tên miền github.io nên DÙNG CHUNG bộ nhớ đệm (Cache Storage).
 // Vì vậy chỉ xóa các bộ đệm có tiền tố "vastra-", và nếu bộ đệm bị app khác xóa mất thì tự nạp lại khi có mạng.
-const VERSION = 1;
+const VERSION = 2;
 const CACHE = 'vastra-v' + VERSION;
 const TILES = 'vastra-tiles';
 const TILE_LIMIT = 1500;

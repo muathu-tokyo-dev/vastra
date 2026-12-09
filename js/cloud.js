@@ -150,16 +150,25 @@ const Cloud = (() => {
   async function uploadPhoto(activityId, photoId, blob) {
     const path = photoPath(activityId, photoId);
     await call('POST', `/storage/v1/object/${cfg.bucket}/${objectPath(path)}`,
-      { blob, headers: { 'Content-Type': 'image/jpeg', 'x-upsert': 'true', 'cache-control': '31536000' } });
+      { blob, headers: { 'Content-Type': 'image/jpeg', 'x-upsert': 'true', 'cache-control': '3600' } });
     return path;
   }
   async function downloadPhoto(path) {
     const res = await call('GET', `/storage/v1/object/authenticated/${cfg.bucket}/${objectPath(path)}`, { raw: true });
     return res.blob();
   }
+  // Trả về số file thực sự bị xóa (Supabase trả 200 kèm danh sách rỗng nếu không xóa được gì, không báo lỗi).
   async function removePhotos(paths) {
     const ps = paths.filter(Boolean);
-    if (ps.length) await call('DELETE', `/storage/v1/object/${cfg.bucket}`, { body: { prefixes: ps } });
+    if (!ps.length) return 0;
+    const r = await call('DELETE', `/storage/v1/object/${cfg.bucket}`, { body: { prefixes: ps } });
+    return Array.isArray(r) ? r.length : 0;
+  }
+  // Danh sách ảnh của một hoạt động trên kho (đọc từ database của kho, không qua CDN).
+  async function listPhotos(activityId) {
+    const r = await call('POST', `/storage/v1/object/list/${cfg.bucket}`,
+      { body: { prefix: `${session.user.id}/photos/${activityId}/`, limit: 100, offset: 0 } });
+    return (r || []).filter(o => o && o.id).map(o => `${session.user.id}/photos/${activityId}/${o.name}`);
   }
 
   // Mục tiêu (km mỗi tuần / tháng) lưu trong user_metadata để máy nào cũng thấy.
@@ -172,7 +181,7 @@ const Cloud = (() => {
   }
 
   return {
-    init, login, logout, pullActivities, pushActivities, uploadPhoto, downloadPhoto, removePhotos, getMeta, setMeta,
+    init, login, logout, pullActivities, pushActivities, uploadPhoto, downloadPhoto, removePhotos, listPhotos, getMeta, setMeta,
     CloudError,
     get ready() { return !!cfg; },
     get user() { return session && session.user; },

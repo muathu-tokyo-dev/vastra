@@ -81,6 +81,7 @@ Nhập lại: hoạt động mới được thêm; hoạt động trùng mã th�
 py tests/run.py            # 21 test trong Edge / Chrome headless + Supabase GIẢ (không đụng dữ liệu thật)
 py tests/run.py --shots    # + chụp màn hình khổ iPhone (tests/shots/)
 py tests/run.py --serve    # mở máy chủ để thử app trên máy tính
+py tests/owner_live.py     # thử Owner với Supabase THẬT (hỏi mật khẩu; tạo rồi xóa 1 hoạt động thử)
 ```
 
 Khi sửa code: tăng `VERSION` trong [sw.js](sw.js) **và** số `?v=` + `APP_VERSION` trong [index.html](index.html) để máy tải bản mới.
